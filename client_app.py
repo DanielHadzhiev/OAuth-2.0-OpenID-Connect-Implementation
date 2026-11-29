@@ -16,7 +16,6 @@ REDIRECT_URI = "http://localhost:8002/callback"
 
 jwks_client = PyJWKClient(JWKS_URL)
 
-# Simple session store for demo purposes
 pending_pkce: dict[str, dict] = {}
 latest_session: dict = {}
 
