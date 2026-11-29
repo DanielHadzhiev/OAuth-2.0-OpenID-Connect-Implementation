@@ -156,7 +156,6 @@ def token_endpoint(
 
     now = int(time.time())
 
-    # Flow 1: Authorization Code + PKCE
     if grant_type == "authorization_code":
         record = auth_codes.get(code)
         if not record or record["used"] or time.time() > record["expires_at"]:
@@ -164,7 +163,6 @@ def token_endpoint(
         if record["client_id"] != client_id or record["redirect_uri"] != redirect_uri:
             raise HTTPException(status_code=400, detail="Mismatched client_id or redirect_uri")
 
-        # Verify PKCE S256
         if s256_challenge(code_verifier) != record["code_challenge"]:
             raise HTTPException(status_code=400, detail="PKCE code_verifier check failed")
 
