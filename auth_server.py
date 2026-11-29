@@ -13,7 +13,6 @@ app = FastAPI(title="Coursework OAuth 2.0 & OIDC Auth Server")
 ISSUER = "http://localhost:8001"
 KID = "coursework-rsa-key-1"
 
-# 1. Generate RSA keypair for JWS (RS256) and JWK (/.well-known/jwks.json)
 private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 public_key = private_key.public_key()
 public_jwk = RSAAlgorithm.to_jwk(public_key, as_dict=True)
@@ -21,7 +20,6 @@ public_jwk["kid"] = KID
 public_jwk["use"] = "sig"
 public_jwk["alg"] = "RS256"
 
-# Demo users & registered clients (in-memory for coursework)
 USERS = {
     "student": {
         "password": "secret123",
@@ -44,7 +42,6 @@ CLIENTS = {
     },
 }
 
-# Temporary stores: auth_codes[code] = {...}, issued_access_tokens[jti] = {...}
 auth_codes: dict[str, dict] = {}
 
 
@@ -190,7 +187,6 @@ def token_endpoint(
             "scope": record["scope"],
         }
 
-        # OIDC ID Token when 'openid' scope is requested
         if "openid" in record["scope"].split():
             id_payload = {
                 "iss": ISSUER,
@@ -207,7 +203,6 @@ def token_endpoint(
 
         return response_body
 
-    # Flow 2: Client Credentials (Machine-to-Machine)
     if grant_type == "client_credentials":
         access_token = sign_jwt({
             "iss": ISSUER,
